@@ -1,0 +1,98 @@
+
+#Requires AutoHotkey v2.0
+#SingleInstance Force
+
+CoordMode "Mouse", "Screen"
+
+running := false
+step := 1
+nextRun := 0
+
+; = to START
+=::
+{
+    global running, step, nextRun
+
+    if !running
+    {
+        running := true
+        step := 1
+        nextRun := 0
+        SetTimer AutomationStep, 50
+        ToolTip "Automation Started"
+        SetTimer () => ToolTip(), -1000
+    }
+}
+
+; - to STOP immediately
+-::
+{
+    global running
+
+    running := false
+    SetTimer AutomationStep, 0
+
+    ToolTip "Automation Stopped"
+    SetTimer () => ToolTip(), -1000
+}
+
+; ESC to EXIT
+Esc::ExitApp
+
+AutomationStep()
+{
+    global running, step, nextRun
+
+    if !running
+        return
+
+    if A_TickCount < nextRun
+        return
+
+    switch step
+    {
+        case 1:
+            Click 1087, 295
+            nextRun := A_TickCount + 700
+
+        case 2:
+            Click 1081, 341
+            nextRun := A_TickCount + 700
+
+        case 3:
+            chars := "abcdefghijklmnopqrstuvwxyz0123456789"
+            filename := ""
+
+            Loop 6
+            {
+                index := Random(1, StrLen(chars))
+                filename .= SubStr(chars, index, 1)
+            }
+
+            filename .= ".svg"
+
+            Click 143, 232
+            Sleep 200
+            SendText filename
+            nextRun := A_TickCount + 700
+
+        case 4:
+            Click 104, 326
+            Sleep 200
+            Send "^v"
+            nextRun := A_TickCount + 1000
+
+        case 5:
+            Click 1805, 198
+            nextRun := A_TickCount + 800
+
+        case 6:
+            Click 1100, 771
+            nextRun := A_TickCount + 1500
+    }
+
+    step++
+
+    if step > 6
+        step := 1
+}
