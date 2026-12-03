@@ -1,0 +1,73 @@
+
+#Requires AutoHotkey v2.0
+#SingleInstance Force
+
+CoordMode "Mouse", "Screen"
+
+running := false
+
+; = to start
+=::
+{
+    global running
+    if !running
+    {
+        running := true
+        RunAutomation()
+    }
+}
+
+; - to stop
+-::
+{
+    global running
+    running := false
+}
+
+; ESC to exit
+Esc::ExitApp
+
+RunAutomation()
+{
+    global running
+
+    chars := "abcdefghijklmnopqrstuvwxyz0123456789"
+
+    while running
+    {
+        Click 1087, 295
+        Sleep 700
+
+        if !running
+            break
+
+        Click 1081, 341
+        Sleep 700
+
+        filename := ""
+
+        Loop 6
+        {
+            index := Random(1, StrLen(chars))
+            filename .= SubStr(chars, index, 1)
+        }
+
+        filename .= ".svg"
+
+        Click 143, 232
+        Sleep 500
+        SendText filename
+        Sleep 700
+
+        Click 104, 326
+        Sleep 700
+        Send "^v"
+        Sleep 1000
+
+        Click 1810, 234
+        Sleep 800
+
+        Click 1100, 771
+        Sleep 1500
+    }
+}
